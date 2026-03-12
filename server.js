@@ -5,9 +5,22 @@ require("dotenv").config();
 
 const app = express();
 
-app.use(cors());
+/* CORS FIX */
+app.use(
+  cors({
+    origin: [
+      "https://www.enzomodularinteriors.com",
+      "http://localhost:5173",
+      "http://localhost:3000"
+    ],
+    methods: ["GET", "POST"],
+    allowedHeaders: ["Content-Type"],
+  })
+);
+
 app.use(express.json());
 
+/* MAIL TRANSPORTER */
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
@@ -16,13 +29,14 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+/* SERVER TEST ROUTE */
 app.get("/", (req, res) => {
   res.send("API Working");
 });
 
+/* CONTACT API */
 app.post("/api/contact", async (req, res) => {
   try {
-
     const { name, email, phone, message } = req.body;
 
     if (!name || !email || !phone || !message) {
@@ -45,19 +59,24 @@ app.post("/api/contact", async (req, res) => {
       `,
     });
 
-    res.json({ success: true });
+    return res.status(200).json({
+      success: true,
+      message: "Mail sent successfully",
+    });
 
   } catch (error) {
 
-    console.log(error);
+    console.error("MAIL ERROR:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
+      message: "Server error",
     });
 
   }
 });
 
+/* PORT */
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
