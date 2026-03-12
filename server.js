@@ -8,9 +8,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-console.log("EMAIL USER:", process.env.EMAIL_USER ? "OK" : "MISSING");
-console.log("EMAIL PASS:", process.env.EMAIL_PASS ? "OK" : "MISSING");
-
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
@@ -19,16 +16,13 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-transporter.verify((error) => {
-  if (error) {
-    console.log("SMTP ERROR:", error);
-  } else {
-    console.log("SMTP READY");
-  }
+app.get("/", (req, res) => {
+  res.send("API Working");
 });
 
 app.post("/api/contact", async (req, res) => {
   try {
+
     const { name, email, phone, message } = req.body;
 
     if (!name || !email || !phone || !message) {
@@ -40,7 +34,7 @@ app.post("/api/contact", async (req, res) => {
 
     await transporter.sendMail({
       from: `"Website Contact" <${process.env.EMAIL_USER}>`,
-      to: "veerpratapsingh0011@gmail.com",
+      to: process.env.EMAIL_TO,
       subject: "New Contact Form Message",
       html: `
         <h2>New Contact</h2>
@@ -51,18 +45,21 @@ app.post("/api/contact", async (req, res) => {
       `,
     });
 
-    res.json({
-      success: true,
-    });
+    res.json({ success: true });
 
-  } catch (err) {
-    console.log(err);
+  } catch (error) {
+
+    console.log(error);
+
     res.status(500).json({
       success: false,
     });
+
   }
 });
 
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log("Server running on port " + PORT);
 });
